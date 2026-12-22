@@ -3,14 +3,104 @@ from flask import Flask, render_template_string
 
 app = Flask(__name__)
 
+products = [
+    {
+        "name": "کرم ویتامین C گاتیو",
+        "price": 2150000,
+        "image": "vitc.jpg",
+        "description": "مراقبت و شادابی پوست"
+    },
+    {
+        "name": "تونر روشن‌کننده ویتابلا",
+        "price": 1050000,
+        "image": "toner.jpg",
+        "description": "تونر مراقبت و روشن‌کننده پوست"
+    },
+    {
+        "name": "محصول مورینگا اکسونیک",
+        "price": 998000,
+        "image": "moringa.jpg",
+        "description": "محصول مراقبت از پوست"
+    },
+    {
+        "name": "پنکک لاکچری کوین",
+        "price": 2870000,
+        "old_price": 2990000,
+        "image": "فایل_0000000081048210b7866b9bd62102b7.png",
+        "description": "پوشش بالا، سبک، حاوی ویتامین E و کلاژن"
+    },
+    {
+        "name": "کرم ضد چروک بیوممتیک",
+        "price": 2300000,
+        "old_price": 2450000,
+        "image": "فایل_0000000026bc8210af2c261f07b95b92.png",
+        "description": "کمک به کاهش خطوط و چین‌وچروک و آبرسانی پوست"
+    },
+    {
+        "name": "کرم لیفتینگ ۱۲۰ میل لاکچری کوین",
+        "price": 6980000,
+        "old_price": 7150000,
+        "image": "IMG_20261215_180819_899.jpg",
+        "description": "کمک به آبرسانی، لیفت و جوانسازی پوست"
+    },
+    {
+        "name": "کرم ضدلک لاکچری کوین",
+        "price": 5380000,
+        "old_price": 5600000,
+        "image": "9fdd92984b131c3a17699cc106703e45.jpg",
+        "description": "حاوی آلفا آربوتین و نیاسینامید"
+    },
+    {
+        "name": "کرم ضدآفتاب ۸ ساعته لاکچری کوین",
+        "price": 5330000,
+        "old_price": 5490000,
+        "image": "5bfbbcca246d15cc79d62210c2079efd.jpg",
+        "description": "SPF50، حجم ۵۰ میل، فاقد چربی"
+    },
+    {
+        "name": "کرم پودر لاکچری کوین به همراه پد",
+        "price": 5585000,
+        "old_price": 5690000,
+        "image": "ffedb5d1396c85f44c9bdff96316ab79.jpg",
+        "description": "پوشانندگی بالا با جلوه مات و مخملی"
+    },
+    {
+        "name": "روغن تقویت مژه لاکچری کوین",
+        "price": 3390000,
+        "old_price": 3700000,
+        "image": "IMG_20261222_233429_008.jpg",
+        "description": "حجم ۴ میل، کمک به تقویت و استحکام مژه"
+    },
+    {
+        "name": "رژ لب مایع لاکچری کوین",
+        "price": 2995000,
+        "old_price": 3250000,
+        "image": "تصویر_۲۰۲۶۱۲۲۲_۲۳۴۳۲۳_BIZMLM.jpg",
+        "description": "سوپر مات، ماندگاری بالا و بدون چسبندگی"
+    },
+    {
+        "name": "رژ لب مایع لاکچری کوین ۱۲۶",
+        "price": 1510000,
+        "old_price": 1630000,
+        "image": "تصویر_۲۰۲۶۱۲۲۲_۲۳۴۳۳۲_BIZMLM.jpg",
+        "description": "رنگ ثابت، پوشش بالا و ضدآب"
+    },
+    {
+        "name": "کرم ضد جوش بیوممتیک",
+        "price": 1980000,
+        "old_price": 2250000,
+        "image": "IMG_20261215_181820_713.jpg",
+        "description": "مناسب پوست چرب و مستعد جوش"
+    }
+]
+
 HTML = r"""
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>فروشگاه زیبایی</title>
+<title>BEAUTY LUXE | فروشگاه زیبایی</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -26,12 +116,12 @@ header {
     background: linear-gradient(135deg,#351326,#a64f78);
     color: white;
     text-align: center;
-    padding: 30px 15px;
+    padding: 32px 15px;
 }
 
 header h1 {
     margin: 0 0 10px;
-    font-size: 28px;
+    font-size: 30px;
 }
 
 nav {
@@ -39,6 +129,9 @@ nav {
     padding: 16px 8px;
     text-align: center;
     box-shadow: 0 3px 12px #0001;
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
 nav a {
@@ -57,7 +150,6 @@ nav a {
 }
 
 .hero h2 { color: #752d50; }
-
 .hero p { line-height: 2; }
 
 .products {
@@ -76,7 +168,7 @@ nav a {
     min-width: 0;
 }
 
-.product .photo {
+.photo {
     width: 100%;
     height: 155px;
     object-fit: contain;
@@ -88,12 +180,26 @@ nav a {
 .product h3 {
     font-size: 14px;
     min-height: 38px;
+    line-height: 1.8;
+}
+
+.description {
+    font-size: 11px;
+    color: #806477;
+    line-height: 1.8;
+    min-height: 38px;
 }
 
 .price {
     color: #a13f6b;
     font-weight: bold;
     font-size: 14px;
+}
+
+.old-price {
+    color: #999;
+    font-size: 11px;
+    text-decoration: line-through;
 }
 
 button {
@@ -140,9 +246,7 @@ button {
     font-weight: bold;
 }
 
-.clear-button {
-    background: #777;
-}
+.clear-button { background: #777; }
 
 footer {
     text-align: center;
@@ -157,9 +261,7 @@ footer {
         gap: 20px;
     }
 
-    .product .photo {
-        height: 230px;
-    }
+    .photo { height: 230px; }
 }
 </style>
 </head>
@@ -189,115 +291,30 @@ footer {
 
 <section class="products" id="products">
 
-    <div class="product" data-name="کرم ویتامین C گاتیو" data-price="2150000">
-        <img class="photo" src="/static/vitc.jpg" alt="کرم ویتامین C">
-        <h3>کرم ویتامین C گاتیو</h3>
-        <p class="price">۲٬۱۵۰٬۰۰۰ تومان</p>
-        <button class="add-button">افزودن به سبد خرید 🛒</button>
-    </div>
+{% for p in products %}
+<div class="product"
+     data-name="{{ p.name }}"
+     data-price="{{ p.price }}">
 
-    <div class="product" data-name="تونر روشن‌کننده ویتابلا" data-price="1050000">
-        <img class="photo" src="/static/toner.jpg" alt="تونر ویتابلا">
-        <h3>تونر روشن‌کننده ویتابلا</h3>
-        <p class="price">۱٬۰۵۰٬۰۰۰ تومان</p>
-        <button class="add-button">افزودن به سبد خرید 🛒</button>
-    </div>
+    <img class="photo"
+         src="{{ url_for('static', filename=p.image) }}"
+         alt="{{ p.name }}">
 
-    <div class="product" data-name="مورینگا اکسونیک" data-price="998000">
-        <img class="photo" src="/static/moringa.jpg" alt="مورینگا">
-        <h3>محصول مورینگا اکسونیک</h3>
-        <p class="price">۹۹۸٬۰۰۰ تومان</p>
-        <button class="add-button">افزودن به سبد خرید 🛒</button>
-    </div>
-<!-- محصول ۴ -->
-<div class="product" data-name="پنکک لاکچری کوین" data-price="2870000">
-    <h3>پنکک لاکچری کوین</h3>
-    <p>مرطوب‌کننده، دارای SPF، واترپروف، پوشش بالا، حاوی ویتامین E و کلاژن، بافت سبک.</p>
-    <p><del>۲٬۹۹۰٬۰۰۰ تومان</del></p>
-    <p class="price">۲٬۸۷۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
+    <h3>{{ p.name }}</h3>
+    <p class="description">{{ p.description }}</p>
+
+    {% if p.old_price %}
+    <p class="old-price">{{ "{:,}".format(p.old_price) }} تومان</p>
+    {% endif %}
+
+    <p class="price">{{ "{:,}".format(p.price) }} تومان</p>
+
+    <button class="add-button">
+        افزودن به سبد خرید 🛒
+    </button>
 </div>
+{% endfor %}
 
-<!-- محصول ۵ -->
-<div class="product" data-name="کرم ضد چروک بیوممتیک" data-price="2300000">
-    <h3>کرم ضد چروک بیوممتیک</h3>
-    <p>کمک به کاهش چین و چروک، آبرسانی، روشن شدن و افزایش استحکام پوست.</p>
-    <p><del>۲٬۴۵۰٬۰۰۰ تومان</del></p>
-    <p class="price">۲٬۳۰۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۶ -->
-<div class="product" data-name="کرم لیفتینگ لاکچری کوین ۱۲۰ میل" data-price="6980000">
-    <h3>کرم لیفتینگ ۱۲۰ میل لاکچری کوین</h3>
-    <p>آبرسان، کمک به لیفت پوست، کاهش چروک، روشن‌کننده و مناسب خانم‌ها و آقایان.</p>
-    <p><del>۷٬۱۵۰٬۰۰۰ تومان</del></p>
-    <p class="price">۶٬۹۸۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۷ -->
-<div class="product" data-name="کرم ضدلک لاکچری کوین" data-price="5380000">
-    <h3>کرم ضدلک لاکچری کوین</h3>
-    <p>حاوی آلفا آربوتین، نیاسینامید، آلفا بیزابولول و روغن کالاندولا. کمک به روشن شدن و ترمیم پوست.</p>
-    <p><del>۵٬۶۰۰٬۰۰۰ تومان</del></p>
-    <p class="price">۵٬۳۸۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۸ -->
-<div class="product" data-name="کرم ضد آفتاب ۸ ساعته لاکچری کوین" data-price="5330000">
-    <h3>کرم ضدآفتاب ۸ ساعته لاکچری کوین</h3>
-    <p>حجم ۵۰ میل، SPF 50، فاقد چربی، حاوی هیالورونیک اسید و ویتامین A و E، بافت سبک.</p>
-    <p><del>۵٬۴۹۰٬۰۰۰ تومان</del></p>
-    <p class="price">۵٬۳۳۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۹ -->
-<div class="product" data-name="کرم پودر لاکچری کوین به همراه پد" data-price="5585000">
-    <h3>کرم پودر لاکچری کوین به همراه پد</h3>
-    <p>پوشانندگی بالا، ضدآب، مات و مخملی، بدون ماسیدن و کیکی شدن روی پوست.</p>
-    <p><del>۵٬۶۹۰٬۰۰۰ تومان</del></p>
-    <p class="price">۵٬۵۸۵٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۱۰ -->
-<div class="product" data-name="محلول روغن تقویت مژه لاکچری کوین" data-price="3390000">
-    <h3>محلول روغن تقویت مژه لاکچری کوین</h3>
-    <p>حجم ۴ میل، کمک به تقویت، افزایش استحکام و ضخامت مژه‌ها.</p>
-    <p><del>۳٬۷۰۰٬۰۰۰ تومان</del></p>
-    <p class="price">۳٬۳۹۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۱۱ -->
-<div class="product" data-name="رژ لب مایع لاکچری کوین ۱۲۶" data-price="1510000">
-    <h3>رژ لب مایع لاکچری کوین ۱۲۶</h3>
-    <p>طعم‌دار، حجم‌دهنده، ضدآب، رنگ ثابت، پوشش بالا و خشک شدن کمتر از ۳۰ ثانیه.</p>
-    <p><del>۱٬۶۳۰٬۰۰۰ تومان</del></p>
-    <p class="price">۱٬۵۱۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۱۲ -->
-<div class="product" data-name="رژ لب مایع لاکچری کوین" data-price="2995000">
-    <h3>رژ لب مایع لاکچری کوین</h3>
-    <p>سوپر مات، بدون چسبندگی، رنگ ثابت، ضدآب و بدون پوسته شدن.</p>
-    <p><del>۳٬۲۵۰٬۰۰۰ تومان</del></p>
-    <p class="price">۲٬۹۹۵٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
-
-<!-- محصول ۱۳ -->
-<div class="product" data-name="کرم ضد جوش بیوممتیک" data-price="1980000">
-    <h3>کرم ضد جوش بیوممتیک</h3>
-    <p>مناسب پوست چرب و مستعد آکنه، آبرسان، جذب سریع و حاوی عصاره قارچ فومس.</p>
-    <p><del>۲٬۲۵۰٬۰۰۰ تومان</del></p>
-    <p class="price">۱٬۹۸۰٬۰۰۰ تومان</p>
-    <button class="add-button">افزودن به سبد خرید 🛒</button>
-</div>
 </section>
 
 <section id="cart">
@@ -413,7 +430,7 @@ function clearCart() {
 
 @app.route("/")
 def home():
-    return render_template_string(HTML)
+    return render_template_string(HTML, products=products)
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000)
